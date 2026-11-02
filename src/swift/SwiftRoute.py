@@ -28,19 +28,10 @@ from queue import Queue
 try:
     from IPython.display import display
     from IPython.display import IFrame
-    from IPython.display import HTML
 
     NB = True
 except ImportError:
     NB = False
-
-try:
-    # Check if we are in Google Colab
-    from google.colab.output import eval_js  # type: ignore
-
-    COLAB = True
-except ImportError:
-    COLAB = False
 
 
 def _check_js_assets(handshake_msg: str, root: Path | None = None) -> None:
@@ -128,20 +119,6 @@ def start_servers(
     if browser == "notebook":
         browser, notebook = None, True
 
-    # Warn up front, not just after a cold ~60s timeout with no context --
-    # see jhavl/swift#45. Not a hard block: still attempts the connection
-    # regardless, in case Colab's infrastructure has changed, or the user
-    # wants to see it fail themselves.
-    if COLAB:
-        print(
-            "\nHeads up: Colab is not currently a supported environment "
-            "for Swift. Every connection attempt made during testing has "
-            "failed (0/500 in isolated testing of Colab's own "
-            "proxyPort() proxy alone, with no Swift code involved at "
-            "all) -- see https://github.com/jhavl/swift/issues/45 for the "
-            "full write-up. Attempting to connect anyway.\n"
-        )
-
     # Start our websocket server with a new port
     socket = Thread(
         target=SwiftSocket,
@@ -180,11 +157,7 @@ def start_servers(
     notebook_handle = None
 
     if open_tab:
-        if COLAB:
-            colab_url = eval_js(f"google.colab.kernel.proxyPort({server_port})")
-            url = colab_url + f"?{socket_port}"
-        else:
-            url = f"http://localhost:{server_port}/?{socket_port}"
+        url = f"http://localhost:{server_port}/?{socket_port}"
 
         if notebook:
             if not NB:
@@ -207,37 +180,13 @@ def start_servers(
             except wb.Error:
                 print("\nCould not open specified browser, using default instead\n")
                 wb.open_new_tab(url)
-        elif COLAB:
-            # wb.open_new_tab() would try to open a browser on the
-            # (headless, remote) Colab VM itself, not the user's actual
-            # browser -- nothing would ever navigate to `url`. A
-            # window.open() triggered via eval_js isn't a direct user
-            # click either, so browsers commonly block it as a popup
-            # (confirmed 2026-07-26 -- silent, no visible error, just
-            # the same handshake timeout below). A clickable link always
-            # bypasses popup blockers since it's a genuine user gesture.
-            display(HTML(f'<a href="{url}" target="_blank">Click here to open Swift</a>'))
         else:
             wb.open_new_tab(url)
 
-    # On Colab the tab only opens once the user manually clicks the
-    # displayed link (see the COLAB branch above) rather than
-    # auto-opening -- give them realistic time to notice and click it.
-    handshake_timeout = 60 if COLAB else 10
     try:
-        handshake_msg = inq.get(timeout=handshake_timeout)
+        handshake_msg = inq.get(timeout=10)
     except Empty:
-        if COLAB:
-            print(
-                "\nCould not connect to the Swift simulator. As warned "
-                "above, Colab is not currently a supported environment "
-                "for Swift -- see https://github.com/jhavl/swift/issues/45 "
-                "for the full evidence. We do not have a single confirmed "
-                "successful connection to point to (0/500 in isolated "
-                "testing), so retrying is unlikely to help.\n"
-            )
-        else:
-            print("\nCould not connect to the Swift simulator \n")
+        print("\nCould not connect to the Swift simulator \n")
         raise
 
     _check_js_assets(handshake_msg)
