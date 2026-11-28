@@ -1,4 +1,4 @@
-name: Docs
+name: Docs Publish
 
 on:
   push:
@@ -48,6 +48,33 @@ jobs:
 
       - name: Build docs
         run: sphinx-build -b html -W docs/source docs/build/html
+
+      - name: Check the notebooks' bootstrap cells and outputs are in sync
+        run: |
+          python docs/notebooks/sync_bootstrap.py --check
+          python docs/notebooks/clear_outputs.py --check
+
+      - name: Build the JupyterLite site ("Try it now")
+        # Kernel 0.6.1 bundles Pyodide 0.27, which predates the WebAssembly JSPI
+        # that Safari and Firefox lack, so the site works there too; the same pin
+        # as Robotics Toolbox for Python.  anywidget is installed here so that its
+        # JupyterLab extension, which shows the viewer, is bundled into the site.
+        # The wheel it installs Swift from is built from this checkout, so the
+        # site always matches the notebooks.
+        run: |
+          pip install build jupyterlite-core "jupyterlite-pyodide-kernel==0.6.1" jupyter-server anywidget
+          python docs/lite/build_site.py --output docs/build/html/lite
+
+      - name: Check the site in a real browser (install, viewer, animation)
+        # Runs each notebook in headless Chromium and fails if one raises an error
+        # or its viewer does not start.  Informational (continue-on-error) until it
+        # has run on CI a few times: remove this line once it is green on main
+        # (added 2026-11-03, rvc-ecosystem#17 flags old continue-on-error).
+        continue-on-error: true
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+          python docs/lite/browser_check/check_lite_in_browser.py docs/build/html/lite
 
       - name: Prepare Pages artifact
         run: touch docs/build/html/.nojekyll
