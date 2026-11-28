@@ -25,7 +25,7 @@ env.add_ui((distance := Label("")), name="label")
 while True:
     env.step(0.05)
     d, p1, p2 = box.closest_point(sphere)
-    distance.desc = f"Distance: {d:.3f}"
+    distance.label = f"Distance: {d:.3f}"
     if d < 0.1:
         # print(f"Collision detected: distance={d:.3f}, p1={p1}, p2={p2}")
         box.color = "red"  # change box color to red
