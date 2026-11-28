@@ -59,18 +59,12 @@ async def ensure_installed(
 
             install = micropip.install
 
-        # spatialmath-python <= 1.1.18, which Swift needs through
-        # spatialgeometry, lists pre-commit (a dev tool) as a runtime
-        # dependency.  Its virtualenv requires packaging>=26.3, which conflicts
-        # with the packaging 24.2 built into older Pyodide (JupyterLite kernel
-        # 0.6), so a normal resolve fails.  Install it without dependencies, and
-        # then the ones it really needs, so that it is already satisfied when
-        # Swift is resolved below.  Remove this once a spatialmath release
-        # without that dependency is out (rai-opensource/spatialmath-python#250).
-        await install("spatialmath-python", deps=False)
-        await install(
-            ["numpy", "scipy", "matplotlib", "ansitable", "typing_extensions"]
-        )
+        # spatialmath-python 1.1.19 is the first release that does not list
+        # pre-commit (a dev tool) as a runtime dependency, which conflicted with
+        # the packaging built into Pyodide (rai-opensource/spatialmath-python#250).
+        # Naming it here makes the install fail early, and clearly, if a site's
+        # package index only has an older one.
+        await install("spatialmath-python>=1.1.19")
         # The widget that shows the viewer in the page; Swift needs it here
         # because a browser kernel cannot run a web server.
         await install("anywidget")

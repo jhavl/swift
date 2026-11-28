@@ -21,9 +21,9 @@ found by that line, not by its position) and is folded by default.
   packages, for example `roboticstoolbox-python`), `assets` (files from
   `examples/assets` to download) and `jupyterlite: false` (it cannot run in the browser, so
   it is left out of the JupyterLite site; `collision` needs `coal`).
-* In the browser the cell installs `spatialmath-python` without its dependencies first,
-  because release 1.1.18 lists `pre-commit` as a runtime dependency, which conflicts with
-  the `packaging` built into Pyodide (rai-opensource/spatialmath-python#250).  In
+* In the browser the cell asks for `spatialmath-python>=1.1.19`, the first release without
+  `pre-commit` as a runtime dependency, which conflicted with the `packaging` built into
+  Pyodide (rai-opensource/spatialmath-python#250).  In
   JupyterLite it installs through `piplite`, which looks in the site's own package index
   first, so Swift is the wheel built with the site and not the last release from PyPI.
 
@@ -58,6 +58,6 @@ if you forgot, and `tests/test_notebook_bootstrap.py` tests the scripts.
 
 `python docs/lite/build_site.py` builds it (the Docs workflow does the same): a pure-Python wheel
 of this checkout, the notebooks staged for the Pyodide kernel, and `jupyter lite build`.  It needs
-`jupyterlite-core`, `jupyterlite-pyodide-kernel==0.6.1`, `jupyter-server` and `anywidget` (see the
+`jupyterlite-core`, `jupyterlite-pyodide-kernel>=0.8.7`, `jupyter-server` and `anywidget` (see the
 script, and *Swift in notebooks* for why each).  `python docs/lite/browser_check/check_lite_in_browser.py
 docs/build/html/lite` then runs every notebook of the site in a headless browser.
