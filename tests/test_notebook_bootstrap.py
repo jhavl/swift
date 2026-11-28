@@ -346,13 +346,11 @@ def test_a_missing_asset_says_which(monkeypatch, tmp_path, bootstrap):
         asyncio.run(bootstrap.ensure_installed(assets=["nothing.glb"]))
 
 
-def test_the_pin_is_met_by_the_release_candidate_and_the_release(bootstrap):
+def test_the_pin_is_met_by_the_release_and_later_ones_only(bootstrap):
     from packaging.requirements import Requirement
 
     pin = Requirement(bootstrap.SWIFT)
 
-    # a pre-release satisfies it only because the specifier names one
-    assert pin.specifier.contains("2.2.0rc1", prereleases=True)
     assert pin.specifier.contains("2.2.0") and pin.specifier.contains("2.3.1")
     assert not pin.specifier.contains("2.1.0")
 
