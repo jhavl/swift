@@ -56,6 +56,7 @@ export class CommTransport {
   constructor(model) {
     this.model = model;
     this.expectsReplies = false;
+    this.closeCallback = null;
   }
 
   onOpen(cb) {
@@ -65,12 +66,17 @@ export class CommTransport {
 
   onMessage(cb) {
     this.model.on("msg:custom", (msg) => {
-      if (msg && msg.func !== undefined) cb(msg.func, msg.data);
+      if (msg && msg.func !== undefined) {
+        cb(msg.func, msg.data);
+        // a notebook output has no connection to drop, so Python's "close" is
+        // the disconnect: freeze the viewer and show the banner, as on desktop
+        if (msg.func === "close" && this.closeCallback) this.closeCallback();
+      }
     });
   }
 
-  onClose() {
-    // a notebook output does not disconnect; it is cleared or the notebook closes
+  onClose(cb) {
+    this.closeCallback = cb;
   }
 
   send(data) {

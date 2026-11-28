@@ -198,3 +198,13 @@ def test_an_error_event_may_carry_its_own_message():
 
     with pytest.raises(RuntimeError, match="no iframe"):
         bridge.send("axes", True)
+
+
+def test_send_after_close_raises_and_a_second_close_is_allowed():
+    sent = []
+    bridge = CommBridge(sent.append)
+    bridge.send("close", "0")
+
+    with pytest.raises(RuntimeError, match="closed"):
+        bridge.send("shape_poses", [])
+    bridge.send("close", "0")
