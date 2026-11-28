@@ -7,6 +7,7 @@ Used by the Docs workflow and by hand, so that both do the same thing:
    browser cannot load); the site installs Swift from it, not from PyPI
 2. stage the notebooks in ``docs/lite/files`` and point them at the Pyodide kernel
 3. run ``jupyter lite build``
+4. add a banner for browsers without WebAssembly JSPI (``inject_jspi_check.py``)
 
 The build environment needs ``jupyterlite-core``, ``jupyterlite-pyodide-kernel``,
 ``jupyter-server`` and ``anywidget``: the last so that the widget extension that
@@ -27,6 +28,9 @@ import sys
 from pathlib import Path
 
 LITE = Path(__file__).resolve().parent
+sys.path.insert(0, str(LITE))
+import inject_jspi_check  # noqa: E402
+
 ROOT = LITE.parent.parent
 NOTEBOOKS = ROOT / "docs" / "notebooks"
 
@@ -112,6 +116,8 @@ def main() -> int:
         check=True,
         cwd=LITE,
     )
+    for page in inject_jspi_check.inject(args.output):
+        print(f"added the JSPI check to {page}")
     print(f"site is in {args.output}")
     return 0
 

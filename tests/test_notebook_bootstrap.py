@@ -302,18 +302,20 @@ def fake_browser(monkeypatch, bootstrap, files):
     return installs
 
 
-def test_in_the_browser_spatialmath_is_installed_first_and_without_its_dependencies(
+def test_in_the_browser_spatialmath_needs_a_release_without_pre_commit(
     monkeypatch, bootstrap
 ):
-    # spatialmath-python lists pre-commit, which conflicts with the packaging in
-    # older Pyodide; if Swift were resolved first the whole install would fail
+    # spatialmath-python before 1.1.19 lists pre-commit, which conflicts with the
+    # packaging in Pyodide; it is named first, with its floor, and installed with
+    # its dependencies like everything else
     installs = fake_browser(monkeypatch, bootstrap, {})
 
     where = asyncio.run(bootstrap.ensure_installed(["roboticstoolbox-python"]))
 
     assert where == "jupyterlite"
     order = [requirements for requirements, _ in installs]
-    assert order[0] == "spatialmath-python" and installs[0][1] == {"deps": False}
+    assert order[0] == "spatialmath-python>=1.1.19" and installs[0][1] == {}
+    assert all(options == {} for _, options in installs)  # no deps=False any more
     assert (
         order.index("anywidget")
         < order.index(bootstrap.SWIFT)

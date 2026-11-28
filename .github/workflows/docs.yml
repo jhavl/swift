@@ -55,14 +55,18 @@ jobs:
           python docs/notebooks/clear_outputs.py --check
 
       - name: Build the JupyterLite site ("Try it now")
-        # Kernel 0.6.1 bundles Pyodide 0.27, which predates the WebAssembly JSPI
-        # that Safari and Firefox lack, so the site works there too; the same pin
-        # as Robotics Toolbox for Python.  anywidget is installed here so that its
-        # JupyterLab extension, which shows the viewer, is bundled into the site.
-        # The wheel it installs Swift from is built from this checkout, so the
-        # site always matches the notebooks.
+        # jupyterlite-pyodide-kernel is a floor, not an exact pin, as in Robotics
+        # Toolbox for Python.  It was pinned to 0.6.1 (Pyodide 0.27) while Safari had
+        # no WebAssembly JSPI, which newer Pyodide needs.  Safari 27 ships JSPI, and
+        # 0.8.7 bundles Pyodide 314.  There is no wasm ABI to match: Swift installs a
+        # pure py3-none-any wheel.  A browser without JSPI (Safari before 27, Firefox
+        # before 153) is told so by a banner that build_site.py adds, instead of being
+        # supported by a pin.  anywidget is installed here so that its JupyterLab
+        # extension, which shows the viewer, is bundled into the site.  The wheel it
+        # installs Swift from is built from this checkout, so the site always matches
+        # the notebooks.
         run: |
-          pip install build jupyterlite-core "jupyterlite-pyodide-kernel==0.6.1" jupyter-server anywidget
+          pip install build jupyterlite-core "jupyterlite-pyodide-kernel>=0.8.7" jupyter-server anywidget
           python docs/lite/build_site.py --output docs/build/html/lite
 
       - name: Check the site in a real browser (install, viewer, animation)

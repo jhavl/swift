@@ -84,8 +84,7 @@ into an ``assets`` folder next to the notebook; give a mesh to Swift with an abs
 runs ``pip``; in JupyterLite it uses ``piplite``, which looks first in the site's own package
 index, so a site always runs the Swift that was built with it.
 
-Notebooks that need only Swift can use one line on Colab, ``%pip install swift-sim anywidget``, but
-not in JupyterLite, where the workaround for ``spatialmath-python`` described in the source above is needed.
+Notebooks that need only Swift can use one line on Colab, ``%pip install swift-sim anywidget``.
 
 The example notebooks
 =====================
@@ -139,9 +138,10 @@ What to expect
 * **Performance.**  Swift's C++ extension, which speeds up computing poses, is not
   available in the browser, so JupyterLite uses a pure-Python wheel of Swift.  Colab and JupyterLite
   are for convenience and trying things out, not for large simulations.
-* **Browsers.**  The JupyterLite site is tested in Chromium.  It uses a Pyodide that does not
-  rely on WebAssembly JSPI, which Safari and Firefox lack or have behind a flag, so it should
-  also work there, but that is not yet tested.
+* **Browsers.**  The JupyterLite site is tested in Chromium.  Its Python kernel needs
+  WebAssembly JSPI, which Chrome and Edge have had for some time, Firefox has from version 153 and
+  Safari from version 27.  A browser without it is told so by a banner, instead of showing a
+  spinner that never ends.
 
 When it does not start
 ======================
@@ -175,8 +175,8 @@ wants Swift in its site (the `Robotics Toolbox
   anywidget is registered`` error in the browser's console;
 * build with the ``jupyterlite-core`` of that environment, and make sure that no other
   environment's JupyterLab extensions are on the path, which can break the whole site;
-* use ``jupyterlite-pyodide-kernel==0.6.1``, as the toolboxes do, until Safari and Firefox can
-  run the Pyodide that newer kernels bundle.
+* use ``jupyterlite-pyodide-kernel>=0.8.7``, as the toolboxes do, and add the banner for browsers
+  without JSPI (``docs/lite/inject_jspi_check.py``, which ``build_site.py`` runs).
 
 ``docs/lite/browser_check/check_lite_in_browser.py`` runs every notebook of a built site in
 a headless browser, as the Docs workflow does.
