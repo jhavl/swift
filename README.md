@@ -1,19 +1,54 @@
 # Swift
 
+<div align="center">
+  <img src="https://raw.githubusercontent.com/jhavl/swift/main/docs/figs/swift_logo@2x.png" width="200" alt="The Swift logo: a snake-bodied robot arm in motion">
+  <br>
+  <em>Robots in motion, in your browser</em>
+  <br>
+  <strong>A light-weight, browser-based animation visualizer for robotics.</strong>
+  <br><br>
+
+[![PyPI version](https://img.shields.io/pypi/v/swift-sim?style=for-the-badge&color=blue)](https://pypi.org/project/swift-sim/)
+  [![Documentation](https://img.shields.io/badge/Docs-View_Online-blue?style=for-the-badge)](https://jhavl.github.io/swift/)
+
+  <p>
+    <a href="https://github.com/jhavl/swift">GitHub</a> •
+    <a href="https://github.com/jhavl/swift/blob/main/CHANGELOG.md">Changelog</a> •
+    <a href="#getting-going">Installation</a>
+  </p>
+</div>
+
+---
+
 ### Status & Project Health
-[![Build Status](https://github.com/jhavl/swift/actions/workflows/python-tests.yml/badge.svg)](https://github.com/jhavl/swift/actions/workflows/python-tests.yml)
-[![PyPI version](https://badge.fury.io/py/swift-sim.svg)](https://badge.fury.io/py/swift-sim)
+
+[![Build Status](https://github.com/jhavl/swift/actions/workflows/python-tests.yml/badge.svg?branch=main)](https://github.com/jhavl/swift/actions/workflows/python-tests.yml)
 [![Downloads](https://static.pepy.tech/badge/swift-sim/month)](https://pepy.tech/projects/swift-sim)
-[![PyPI - Python Version](https://img.shields.io/pypi/pyversions/swift-sim)](https://img.shields.io/pypi/pyversions/swift-sim)
+![PyPI - Python Version](https://img.shields.io/pypi/pyversions/swift-sim.svg)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ### Ecosystem & Dependencies
-[![A Python Robotics Package](https://raw.githubusercontent.com/petercorke/robotics-toolbox-python/master/.github/svg/py_collection.min.svg)](https://github.com/petercorke/robotics-toolbox-python)
+
+[![A Python Robotics Package](https://raw.githubusercontent.com/petercorke/robotics-toolbox-python/main/.github/svg/py_collection.min.svg)](https://github.com/petercorke/robotics-toolbox-python)
 [![QUT Centre for Robotics Open Source](https://github.com/qcr/qcr.github.io/raw/master/misc/badge.svg)](https://qcr.github.io)
 
 [![powered by three.js](https://img.shields.io/badge/powered_by-three.js-000000?logo=threedotjs&logoColor=white)](https://threejs.org)
 
-[GitHub repository](https://github.com/jhavl/swift) &nbsp;|&nbsp; [Documentation](https://jhavl.github.io/swift/)
+## Contents
+
+<!-- Kept as a manual list deliberately: this file is also PyPI's project
+     description (see pyproject.toml's `readme`), which has no native
+     table-of-contents widget the way GitHub does. Keep in sync with the
+     headings below when adding/renaming a section. -->
+
+- [Synopsis](#synopsis)
+- [What's new in 2.0](#whats-new-in-20)
+- [Examples](#examples)
+- [Getting going](#getting-going)
+
+<br>
+
+## Synopsis
 
 Swift is a light-weight browser-based animation visualizer which provides:
 
@@ -141,7 +176,9 @@ To embed within a Jupyter Notebook cell, use the `notebook=True` option when lau
 env.launch(realtime=True, notebook=True)
 ```
 
-## Installing
+<br>
+
+## Getting going
 ### Using pip
 
 Swift is designed to be controlled through the [Robotics Toolbox for Python](https://github.com/petercorke/robotics-toolbox-python). By installing the toolbox through PyPI, swift is installed as a dependency
