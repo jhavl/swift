@@ -8,11 +8,9 @@
   <strong>A light-weight, browser-based animation visualizer for robotics.</strong>
   <br><br>
 
-[![PyPI version](https://img.shields.io/pypi/v/swift-sim?style=for-the-badge&color=blue)](https://pypi.org/project/swift-sim/)
+[![JupyterLite](https://img.shields.io/badge/Try_it_Now-JupyterLite-orange?style=for-the-badge&logo=jupyter)](https://jhavl.github.io/swift/lite/lab/index.html?path=index.ipynb)
+  [![PyPI version](https://img.shields.io/pypi/v/swift-sim?style=for-the-badge&color=blue)](https://pypi.org/project/swift-sim/)
   [![Documentation](https://img.shields.io/badge/Docs-View_Online-blue?style=for-the-badge)](https://jhavl.github.io/swift/)
-
-  [![JupyterLite](https://img.shields.io/badge/Try_it_Now-JupyterLite-orange?style=for-the-badge&logo=jupyter)](https://jhavl.github.io/swift/lite/lab/index.html?path=index.ipynb)
-  [![Open in Colab](https://img.shields.io/badge/Open_in-Colab-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/jhavl/swift/blob/main/docs/notebooks/index.ipynb)
 
   <p>
     <a href="https://github.com/jhavl/swift">GitHub</a> •
