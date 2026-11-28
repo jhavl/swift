@@ -6,6 +6,7 @@ Swift
 
    intro
    swift
+   notebook
    mesh
    internals
    api

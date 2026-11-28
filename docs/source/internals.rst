@@ -239,6 +239,58 @@ a still-running thread after ``close()`` returns is itself worth
 investigating rather than assuming is fine.
 
 
+.. _notebook-transport:
+
+Notebook transport (Colab and JupyterLite)
+===========================================
+
+On the desktop the browser connects to Swift's web server.  On Colab the
+server cannot be reached from the browser, and in JupyterLite Python runs in
+the browser and cannot start one, so Swift sends everything through the
+notebook's own connection instead, as a widget (`anywidget
+<https://anywidget.dev>`_).  :meth:`~swift.Swift.Swift.launch` chooses this
+path when ``in_comm_environment()`` is true; the rest of Swift is unchanged,
+because the two ends only see something that carries messages (``CommBridge``
+in Python, ``CommTransport`` in the browser) in place of the websocket.
+
+**The page.**  ``swift/_notebook.py`` reads the files of the viewer page from
+the installed package (``viewer_files()``) and gives them to the widget as
+binary data.  The widget's JavaScript (``public/js/notebook.js``) builds the
+page in a frame in the cell's output from them: each module gets a blob URL,
+with the imports between them rewritten to match, the import map and the
+content security policy are removed from ``index.html``, and the stylesheet is
+put inline.  Nothing is fetched from anywhere.
+
+**Messages.**  A message is ``{func, data, seq}`` plus binary buffers where
+needed.  Messages that change the scene are numbered, contiguously, and Python
+keeps them until the page asks for them: the widget's JavaScript loads
+asynchronously, so the first messages can arrive before anything is listening to
+them.  The page's ``MessageHub`` applies numbered messages in order and once, sets
+aside anything after a gap, and sends ``sync {have}``; Python then sends again
+everything after ``have`` and discards what it kept.  Pose updates and the
+simulation time (``CommBridge._LATEST_WINS``) are not numbered, since only the
+latest matters.  Shape ids are assigned by Python, because the browser cannot answer
+in the middle of a cell (see *Replies* below).
+
+**Files.**  A mesh cannot be fetched from ``/retrieve/`` as on the desktop, so
+Python works out which files the mesh needs, for a mesh and what it refers to
+(an ``.obj`` and its ``.mtl`` and textures, a ``.dae``'s images, a ``.gltf``'s
+buffers: ``swift/_assets.py``) and sends them, in 1 MiB pieces, before the shape
+that uses them.  The page keeps them as blobs, and a URL modifier on three.js's
+loading manager maps the URL a loader asks for to its blob.  The two ends must
+agree on the name of a file, for Windows paths as much as POSIX ones:
+``asset_key()`` in Python and ``assetKey()`` in ``assets.js`` do the same steps
+by hand, and ``tests/data/asset_keys.json`` is the table both are tested against.
+
+**Replies.**  Anything from the browser to Python (a viewer that has started, a
+sync request, an error, a slider) is delivered by the kernel only **between
+cells**: Colab's and JupyterLite's kernels hear nothing while a cell runs, whereas
+Python to the browser works at any time.  So Swift never waits for a reply in the
+middle of a cell.  Whether the viewer has started is known at once on Colab,
+where Python can run JavaScript in the output frame and wait for the answer
+(``eval_js``), and otherwise only by the next cell, which is why a failure is
+reported by the next call.
+
 Where to look next
 ====================
 
@@ -252,6 +304,8 @@ Where to look next
   ``start_servers()``.
 - ``src/swift/public/js/main.js`` -- the browser-side ``onMessage``
   switch statement, the actual protocol source of truth.
+- ``src/swift/_comm.py``, ``src/swift/_notebook.py``, ``src/swift/_assets.py`` and
+  ``src/swift/public/js/notebook.js`` -- the notebook transport above.
 - ``src/swift/public/js/shapes.js`` -- per-shape loading/rendering,
   ``SwiftObject``, the ``load()``/error-code logic behind
   ``shape_mounted``.
