@@ -72,3 +72,19 @@ test("CommTransport calls onOpen without a connection step", async () => {
   const transport = new CommTransport(fakeModel());
   await new Promise((resolve) => transport.onOpen(resolve));
 });
+
+test("CommTransport treats a close message as the connection closing", () => {
+  const model = fakeModel();
+  const transport = new CommTransport(model);
+  const got = [];
+  let closed = 0;
+  transport.onMessage((func) => got.push(func));
+  transport.onClose(() => closed++);
+
+  model.deliver({ func: "axes", data: true });
+  assert.equal(closed, 0);
+  model.deliver({ func: "close", data: "0" });
+
+  assert.deepEqual(got, ["axes", "close"]);
+  assert.equal(closed, 1);
+});

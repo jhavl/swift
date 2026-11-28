@@ -75,6 +75,8 @@ class CommBridge:
         self.ready = False
         #: the first load error the browser reported, as a message, or None
         self.error: str | None = None
+        #: True once the session has been closed by ``send("close")``
+        self.closed = False
         # UI input since the last "shape_poses" message, {element id: data}
         self._ui: dict[str, Any] = {}
 
@@ -89,8 +91,15 @@ class CommBridge:
         :param buffers: binary data that goes with the message
         :returns: what the websocket transport's reply would have been: the
             UI events since the last call (JSON) for ``shape_poses``, else ``"0"``
-        :raises RuntimeError: if the browser has reported a load error
+        :raises RuntimeError: if the browser has reported a load error, or the
+            session was closed
         """
+        if self.closed and code != "close":
+            raise RuntimeError(
+                "The Swift viewer was closed; call env.launch() to open a new one"
+            )
+        if code == "close":
+            self.closed = True
         if self.error is not None and code != "close":
             error, self.error = self.error, None
             raise RuntimeError(error)
