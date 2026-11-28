@@ -250,8 +250,10 @@ Notebook operation
 output via :class:`IPython.display.IFrame`, instead of opening a separate
 browser tab -- useful in Jupyter/JupyterLab.  The browser that shows the notebook
 must be on the machine running the kernel, since the frame points at ``localhost``.
-``launch(browser="notebook")``, the old way, is deprecated. Combined with
-:meth:`~swift.Swift.Swift.hold` and
+``launch(browser="notebook")``, the old way, is deprecated.  On Google Colab and in
+JupyterLite there is no server for the frame to point at, so Swift shows the viewer
+another way, and always in the output: see :doc:`notebook`.
+Combined with :meth:`~swift.Swift.Swift.hold` and
 :meth:`~swift.Swift.Swift.close`'s ``clear_cell`` option:
 
 .. code-block:: python
@@ -277,7 +279,8 @@ which isn't the same thing once execution has moved past the :meth:`launch`
 call. Leave ``clear_cell`` at its default (``False``) to keep the last
 frame visible instead.
 
-See ``docs/notebooks/swift.ipynb`` for a runnable version of this example.
+See :doc:`notebook` for the example notebooks and for running Swift in Colab and
+JupyterLite.
 
 
 Scene graph and data structures
@@ -307,28 +310,14 @@ spatialgeometry's. The animation-loop *mechanism* that decides what pose an
 assembly or robot has right now, and how it gets there, is Swift's own.
 
 
-Google Colab
-============
+Google Colab and JupyterLite
+=============================
 
-Swift does not currently work on Google Colab. :meth:`launch` detects a
-Colab environment and prints a warning up front, before attempting to
-connect, but still tries anyway in case that changes.
-
-Two independent problems, neither fixed as of this writing:
-
-* Colab proxies a notebook's outputs through
-  ``google.colab.kernel.proxyPort()``, which was found to fail
-  consistently (0 successes across 500 isolated test attempts) --
-  unrelated to Swift, and outside this repo's control.
-* Separately, Swift's websocket connection is never routed through that
-  proxy at all (it's hardcoded to ``ws://localhost``), so even if
-  ``proxyPort()`` worked, the websocket handshake specifically would
-  still fail.
-
-See `issue #45 <https://github.com/jhavl/swift/issues/45>`_ for the full
-investigation, including what was ruled out (reviving WebRTC) and the
-more promising direction if this is ever revisited (``eval_js``/
-``register_callback`` instead of a raw websocket).
+Swift works on Google Colab and in JupyterLite, from release 2.2.0.  Colab
+cannot reach a server on its virtual machine, and JupyterLite's Python runs in the
+browser and cannot start one, so the viewer is sent to the browser through the
+notebook's own connection.  See :doc:`notebook` for what to install and for the
+example notebooks, and :ref:`notebook-transport` for how it works.
 
 Design philosophy
 ==================

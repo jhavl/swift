@@ -255,3 +255,9 @@ CATKIN_IGNORE
 .history
 
 .next
+
+# JupyterLite site build (docs/lite/build_site.py)
+docs/lite/pypi/
+docs/lite/files/
+docs/notebooks/assets/
+docs/lite/.jupyterlite.doit.db

@@ -414,7 +414,10 @@ class Swift:
             notebook (using :class:`IPython.display.IFrame`) instead of opening a
             browser window, defaults to False.  The browser showing the notebook
             must be on the machine running the kernel, since the frame points at
-            ``localhost``.  Needs IPython.  See :meth:`close` for ``clear_cell``
+            ``localhost``.  Needs IPython.  See :meth:`close` for ``clear_cell``.
+            On Google Colab and in JupyterLite the page is always shown in the cell,
+            by another route that needs the ``anywidget`` package, and this argument
+            makes no difference; see :doc:`notebook`
 
             .. versionadded:: 2.1.0
 

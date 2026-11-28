@@ -8,7 +8,8 @@
   <strong>A light-weight, browser-based animation visualizer for robotics.</strong>
   <br><br>
 
-[![PyPI version](https://img.shields.io/pypi/v/swift-sim?style=for-the-badge&color=blue)](https://pypi.org/project/swift-sim/)
+[![JupyterLite](https://img.shields.io/badge/Try_it_Now-JupyterLite-orange?style=for-the-badge&logo=jupyter)](https://jhavl.github.io/swift/lite/lab/index.html?path=index.ipynb)
+  [![PyPI version](https://img.shields.io/pypi/v/swift-sim?style=for-the-badge&color=blue)](https://pypi.org/project/swift-sim/)
   [![Documentation](https://img.shields.io/badge/Docs-View_Online-blue?style=for-the-badge)](https://jhavl.github.io/swift/)
 
   <p>
@@ -170,11 +171,19 @@ env.run(dt=dt)  # run forever, calling track_target/target_pose each step
 
 ### Embed within a Jupyter Notebook
 
-To embed within a Jupyter Notebook cell, use the `notebook=True` option when launching the simulator — any of the examples above work the same way, just swap the `env.launch(...)` line:
+Swift runs in a Jupyter notebook, and shows its viewer in the cell's output, locally (JupyterLab, VS Code),
+on [Google Colab](https://colab.research.google.com/github/jhavl/swift/blob/main/docs/notebooks/index.ipynb)
+and in [JupyterLite](https://jhavl.github.io/swift/lite/lab/index.html?path=index.ipynb), which runs in your
+browser with nothing to install.  Locally, add `notebook=True` when launching, and any of the examples above work
+the same way, just swap the `env.launch(...)` line:
 
 ```python
 env.launch(realtime=True, notebook=True)
 ```
+
+On Colab and in JupyterLite the viewer is always in the cell, and the first cell of a notebook installs what Swift
+needs there.  The [example notebooks](https://github.com/jhavl/swift/tree/main/docs/notebooks) include a cell to do this
+that you can copy; see [Swift in notebooks](https://jhavl.github.io/swift/notebook.html) for what works and what does not.
 
 <br>
 
@@ -193,7 +202,7 @@ Otherwise, Swift can be installed by
 pip install swift-sim
 ```
 
-To include support for embedding within a Jupyter Notebook:
+To include support for embedding within a Jupyter Notebook, including on Google Colab and in JupyterLite:
 
 ```shell script
 pip install swift-sim[nb]

@@ -63,8 +63,35 @@ jobs:
           name: sdist
           path: dist/*.tar.gz
 
+  build_pyodide:
+    # A wheel with no compiled code, tagged py3-none-any, for Pyodide (JupyterLite),
+    # which cannot install the CPython wheels above; the notebooks on the docs site
+    # install Swift from it.  pip prefers a platform wheel to this one when both are
+    # published, so it is only chosen where there is no compiled wheel, and there
+    # Swift uses its Python implementation in place of the swift.phys extension.
+    name: Build pure-Python wheel (for Pyodide/JupyterLite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build wheel
+        run: pipx run build --wheel
+        env:
+          SWIFT_PURE_WHEEL: "1"
+
+      - name: Verify wheel is genuinely pure Python
+        run: |
+          ls dist
+          test "$(ls dist/*.whl | wc -l)" = 1
+          ls dist/*-py3-none-any.whl
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-pyodide
+          path: dist/*.whl
+
   upload_pypi:
-    needs: [build_wheels, build_sdist]
+    needs: [build_wheels, build_pyodide, build_sdist]
     # Publish only for a real release -- a manual run or a PR is a dry run.
     if: github.event_name == 'release'
     runs-on: ubuntu-latest

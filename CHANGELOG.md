@@ -5,6 +5,34 @@ never kept a changelog before, so this covers everything since the last
 PyPI release, v1.1.0 (2023-04-30) — effectively three years of accumulated
 work on the `future` branch, now merged into `main`, plus everything since.
 
+## [2.2.0] - Unreleased
+
+### New
+
+- **Swift works on Google Colab and in JupyterLite.**  Neither can serve the viewer
+  from a web server, so Swift sends the viewer's files to the browser through the
+  notebook's own connection as a widget ([anywidget](https://anywidget.dev); install
+  `swift-sim[nb]`) and builds the page there.  `launch()` chooses this itself, so a
+  notebook is the same in every environment.  Animation runs during a cell; controls
+  such as sliders are heard only between cells.  Meshes, and the images and material files
+  they refer to, are sent too.  See *Swift in notebooks* in the documentation.
+- **Example notebooks and a "Try it now" site**: `box1`, `box2`, `box_orbit`,
+  `busy_scene`, `collision`, `two_link_arm_assembly` and `panda`, each with a setup cell that
+  installs Swift on Colab, in JupyterLite and locally.  The Docs workflow builds them into a
+  JupyterLite site (`docs/lite/build_site.py`) and runs each in a real browser.
+- **`launch(width=, height=)`** set the size of the viewer when it is shown in a
+  notebook (default 600 x 400).
+- A **pure-Python wheel** is published with each release (build it with
+  `SWIFT_PURE_WHEEL=1`), which JupyterLite installs; pip prefers a platform wheel to it.
+
+### Changed
+
+- Shape ids are assigned by Python, not by the browser.
+- Scene-changing messages are numbered and kept until the viewer has asked for them, so
+  that none is lost to a viewer that is slow to start.
+- `Swift.launch()` no longer prints a warning that Swift does not work on Colab, and the
+  code that tried to reach a Colab server through `proxyPort()` is gone.
+
 ## [2.1.0] - 2026-10-22
 
 ### New

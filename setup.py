@@ -44,7 +44,14 @@ phys = Extension(
     define_macros=[("NPY_TARGET_VERSION", "NPY_2_0_API_VERSION")],
 )
 
+# SWIFT_PURE_WHEEL=1 builds a pure-Python wheel (py3-none-any) without the
+# swift.phys extension, for Pyodide/JupyterLite, which cannot install a wheel
+# compiled for CPython.  Swift falls back to its Python implementation when
+# swift.phys is missing.  pip prefers a platform wheel over py3-none-any when
+# both are published, so this is only chosen where no compiled wheel exists.
+pure = os.environ.get("SWIFT_PURE_WHEEL", "") not in ("", "0")
+
 setup(
     package_data={"swift": extra_files},
-    ext_modules=[phys],
+    ext_modules=[] if pure else [phys],
 )
