@@ -15,9 +15,8 @@ import subprocess
 import sys
 
 # swift-sim 2.2.0 is the first release that can show its viewer on Colab and in
-# JupyterLite.  The pin names its release candidate, 2.2.0rc1, so that pip, which
-# otherwise skips pre-releases, can install that; 2.2.0 and later satisfy it too.
-SWIFT = "swift-sim>=2.2.0rc1"
+# JupyterLite; an older one installs but cannot show it.
+SWIFT = "swift-sim>=2.2.0"
 
 # Where the example files (meshes, textures) come from.
 ASSETS_URL = "https://raw.githubusercontent.com/jhavl/swift/main/examples/assets/"
