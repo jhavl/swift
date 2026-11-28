@@ -37,7 +37,10 @@ jobs:
         # is tested by RTB's own CI. spatialgeometry comes from PyPI via
         # swift's own requirement (>=1.4.0, which has Polyline -- the old
         # install-from-main workaround for the unreleased rename is gone).
-        run: pip install -e . pytest pytest-cov black flake8 pyyaml
+        # ipython and anywidget: the notebook viewer's tests (tests/test_notebook_viewer.py)
+        # use IPython's display and the widget class; without them they error at setup.
+        # They are optional for users (the "nb" extra), needed here to run those tests.
+        run: pip install -e . pytest pytest-cov black flake8 pyyaml ipython anywidget
 
       - name: Run Python tests
         run: pytest tests/ -v
