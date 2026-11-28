@@ -17,9 +17,13 @@ work on the `future` branch, now merged into `main`, plus everything since.
   such as sliders are heard only between cells.  Meshes, and the images and material files
   they refer to, are sent too.  See *Swift in notebooks* in the documentation.
 - **Example notebooks and a "Try it now" site**: `box1`, `box2`, `box_orbit`,
-  `busy_scene`, `collision`, `two_link_arm_assembly` and `panda`, each with a setup cell that
-  installs Swift on Colab, in JupyterLite and locally.  The Docs workflow builds them into a
-  JupyterLite site (`docs/lite/build_site.py`) and runs each in a real browser.
+  `busy_scene`, `collision`, `two_link_arm_assembly` and `panda`, and an `index` that lists
+  them, each with a setup cell that installs Swift on Colab, in JupyterLite and locally.
+  `collision` needs the `coal` library, which is not available in the browser, so it runs on
+  Colab and locally only.  The Docs workflow builds them into a JupyterLite site
+  (`docs/lite/build_site.py`) and runs each in a real browser.  The site uses a current
+  Pyodide kernel, and shows a banner in a browser without WebAssembly JSPI (Safari before 27,
+  Firefox before 153), which the kernel needs.
 - **`launch(width=, height=)`** set the size of the viewer when it is shown in a
   notebook (default 600 x 400).
 - A **pure-Python wheel** is published with each release (build it with
@@ -32,6 +36,13 @@ work on the `future` branch, now merged into `main`, plus everything since.
   that none is lost to a viewer that is slow to start.
 - `Swift.launch()` no longer prints a warning that Swift does not work on Colab, and the
   code that tried to reach a Colab server through `proxyPort()` is gone.
+
+### Fixed
+
+- `env.close()` in a Colab or JupyterLite notebook now ends the session visibly: the viewer
+  freezes and shows "Disconnected", as on the desktop, and a later call such as `env.step()`
+  raises "The Swift viewer was closed" until `env.launch()` is called again.  Before, the
+  viewer stayed on screen looking live.
 
 ## [2.1.0] - 2026-10-22
 
