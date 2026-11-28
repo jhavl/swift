@@ -260,3 +260,4 @@ CATKIN_IGNORE
 docs/lite/pypi/
 docs/lite/files/
 docs/notebooks/assets/
+docs/lite/.jupyterlite.doit.db
